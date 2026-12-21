@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Anne — An AI launch agent for marketplace sellers</title>
+  <meta name="description" content="The Anne turns one product brief into thumbnails, detail pages and supplier proposals. You review; the agent does the rest. Currently in development — early access opens with our MVP.">
+  <meta name="theme-color" content="#F6F2E9">
+  <meta property="og:title" content="The Anne — An AI launch agent for marketplace sellers">
+  <meta property="og:description" content="Turn one product brief into thumbnails, detail pages and supplier proposals. You review; the agent does the rest.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://theanne.net/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E3A2D'/%3E%3Cpath d='M9 23L16 8l7 15h-3.2l-1.3-3h-5l-1.3 3H9zm5.6-5.6h2.8L16 13.6l-1.4 3.8z' fill='%23F6F2E9'/%3E%3C/svg%3E">
+  <style>
+    :root{
+      --paper:#F6F2E9;
+      --paper-2:#EFE9DA;
+      --card:#FFFDF8;
+      --ink:#12201A;
+      --ink-2:#2C3A33;
+      --muted:#5A6A62;
+      --line:rgba(18,32,26,.13);
+      --line-strong:rgba(18,32,26,.24);
+      --green:#1C6B52;
+      --green-deep:#0E3A2D;
+      --green-soft:#E1EEE5;
+      --lime:#D8E6C4;
+      --amber:#B96A1E;
+      --amber-soft:#F6E7D3;
+      --radius:18px;
+      --radius-sm:12px;
+      --shadow:0 1px 2px rgba(18,32,26,.05), 0 12px 32px -12px rgba(18,32,26,.16);
+      --wrap:1160px;
+      --display:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+      --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+    body{
+      margin:0;background:var(--paper);color:var(--ink);
+      font-family:var(--sans);font-size:17px;line-height:1.6;
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    }
+    img,svg{display:block;max-width:100%}
+    a{color:inherit}
+    .wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 24px}
+    .eyebrow{
+      font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;
+      color:var(--green);margin:0 0 14px;display:flex;align-items:center;gap:10px;
+    }
+    .eyebrow::before{content:"";width:22px;height:2px;background:var(--green);border-radius:2px}
+    h1,h2,h3{font-family:var(--display);font-weight:600;letter-spacing:-.015em;margin:0}
+    p{margin:0}
+    .status-pill{
+      display:inline-flex;align-items:center;gap:9px;
+      font-size:13.5px;font-weight:600;color:var(--green-deep);
+      background:var(--green-soft);border:1px solid rgba(28,107,82,.22);
+      border-radius:999px;padding:7px 14px 7px 12px;
+    }
+    .status-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px rgba(28,107,82,.14)}
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;
+      font-family:var(--sans);font-size:16px;font-weight:700;line-height:1;
+      padding:16px 22px;border-radius:999px;text-decoration:none;border:1.5px solid transparent;
+      transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+    }
+    .btn:focus-visible,.nav-cta:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+    .btn-primary{background:var(--green-deep);color:#F7F4EA;box-shadow:0 10px 22px -10px rgba(14,58,45,.55)}
+    .btn-primary:hover{background:#12503E;transform:translateY(-1px)}
+    .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line-strong)}
+    .btn-ghost:hover{background:rgba(18,32,26,.05)}
+
+    /* ---------- Header ---------- */
+    .site-header{
+      position:sticky;top:0;z-index:50;
+      background:rgba(246,242,233,.86);backdrop-filter:saturate(160%) blur(12px);
+      -webkit-backdrop-filter:saturate(160%) blur(12px);
+      border-bottom:1px solid var(--line);
+    }
+    .site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px;gap:16px}
+    .brand{display:inline-flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;letter-spacing:-.01em;font-size:19px}
+    .brand .mark{width:34px;height:34px;flex:none}
+    .brand small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);line-height:1}
+    .brand span{line-height:1.05}
+    .nav{display:flex;align-items:center;gap:30px}
+    .nav a{font-size:15px;font-weight:600;color:var(--ink-2);text-decoration:none}
+    .nav a:hover{color:var(--green)}
+    .nav a.nav-cta{
+      display:inline-flex;align-items:center;gap:8px;
+      font-size:14.5px;font-weight:700;text-decoration:none;
+      background:var(--green-deep);color:#F7F4EA;padding:11px 18px;border-radius:999px;
+    }
+    .nav a.nav-cta:hover{background:#12503E;color:#F7F4EA}
+
+    /* ---------- Hero ---------- */
+    .hero{position:relative;overflow:hidden;padding:76px 0 88px}
+    .hero::before{
+      content:"";position:absolute;inset:auto -20% -55% 30%;height:640px;
+      background:radial-gradient(closest-side, rgba(216,230,196,.55), rgba(216,230,196,0) 70%);
+      pointer-events:none;
+    }
+    .hero-grid{position:relative;display:grid;grid-template-columns:1.08fr .92fr;gap:56px;align-items:center}
+    .hero h1{font-size:clamp(42px,5.4vw,70px);line-height:1.02;letter-spacing:-.028em}
+    .hero h1 em{font-style:italic;color:var(--green)}
+    .hero .sub{margin-top:24px;font-size:clamp(18px,1.55vw,21px);line-height:1.55;color:var(--ink-2);max-width:33em}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px;align-items:center}
+    .hero-note{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px 22px;font-size:14px;color:var(--muted)}
+    .hero-note span{display:inline-flex;align-items:center;gap:8px}
+    .hero-note svg{width:16px;height:16px;flex:none;color:var(--green)}
+
+    /* Hero product mock */
+    .mock{
+      background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+      overflow:hidden;transform:rotate(.6deg);
+    }
+    .mock-bar{display:flex;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line);background:#FBF8F0}
+    .mock-bar i{width:10px;height:10px;border-radius:50%;background:#D9D2C2;display:block}
+    .mock-bar .title{margin-left:8px;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+    .mock-body{padding:20px}
+    .mock-label{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{font-size:13px;font-weight:600;padding:8px 12px;border-radius:10px;background:var(--paper-2);border:1px solid var(--line);color:var(--ink-2);display:inline-flex;align-items:center;gap:7px}
+    .chip svg{width:14px;height:14px;color:var(--green)}
+    .mock-arrow{display:flex;align-items:center;gap:10px;margin:16px 0;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+    .mock-arrow::before,.mock-arrow::after{content:"";height:1px;flex:1;background:var(--line)}
+    .out-list{display:grid;gap:10px}
+    .out{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:#fff}
+    .out .ico{width:44px;height:44px;border-radius:10px;background:var(--green-soft);display:grid;place-items:center;color:var(--green-deep)}
+    .out .ico svg{width:22px;height:22px}
+    .out b{display:block;font-size:14px;line-height:1.25}
+    .out small{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.3}
+    .tag{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:5px 8px;border-radius:6px;white-space:nowrap}
+    .tag.draft{background:var(--amber-soft);color:var(--amber)}
+    .tag.ready{background:var(--green-soft);color:var(--green-deep)}
+    .mock-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line-strong);font-size:12.5px;color:var(--muted)}
+    .mock-foot b{color:var(--ink)}
+
+    /* ---------- Sections ---------- */
+    section{padding:88px 0}
+    .section-head{max-width:720px;margin-bottom:44px}
+    .section-head h2{font-size:clamp(30px,3.4vw,44px);line-height:1.1}
+    .section-head p{margin-top:16px;font-size:18px;color:var(--ink-2)}
+
+    /* What it does */
+    .what{background:linear-gradient(180deg, rgba(239,233,218,.0), rgba(239,233,218,.75) 30%, rgba(239,233,218,.75) 70%, rgba(239,233,218,0));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+    .card{
+      background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+      padding:28px 26px 26px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset;
+    }
+    .card .icon{width:48px;height:48px;border-radius:13px;background:var(--green-deep);color:var(--lime);display:grid;place-items:center}
+    .card .icon svg{width:24px;height:24px}
+    .card h3{font-size:25px;line-height:1.15}
+    .card p{color:var(--ink-2);font-size:16px}
+    .card .mini{
+      margin-top:auto;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:12.5px;color:var(--muted);
+    }
+    .mini .thumb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .mini .thumb-grid b{aspect-ratio:1/1;border-radius:8px;background:linear-gradient(135deg,var(--green-soft),var(--lime));display:block;border:1px solid rgba(28,107,82,.15)}
+    .mini .thumb-grid b:nth-child(2){background:linear-gradient(135deg,#F3E1C8,var(--amber-soft))}
+    .mini .thumb-grid b:nth-child(3){background:linear-gradient(135deg,#E7E2D4,#D6D0BF)}
+    .mini .lines span{display:block;height:7px;border-radius:4px;background:#DFD8C6;margin-bottom:7px}
+    .mini .lines span:nth-child(1){width:70%;background:#C9DCCB}
+    .mini .lines span:nth-child(2){width:92%}
+    .mini .lines span:nth-child(3){width:84%}
+    .mini .lines span:nth-child(4){width:58%}
+    .mini .cols{display:flex;gap:4px;align-items:flex-end;height:34px}
+    .mini .cols i{display:block;flex:1;background:var(--green-soft);border-radius:3px}
+    .mini .cols i:nth-child(3n){background:var(--lime)}
+    .mini .chk{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--green-deep)}
+    .mini .chk svg{width:14px;height:14px}
+
+    /* How it works */
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:step}
+    .step{
+      position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+      padding:26px 22px 24px;
+    }
+    .step .num{
+      font-family:var(--display);font-size:15px;font-weight:700;color:var(--green-deep);
+      width:36px;height:36px;border-radius:50%;background:var(--lime);display:grid;place-items:center;margin-bottom:16px;
+    }
+    .step h3{font-size:20px;line-height:1.25;margin-bottom:8px}
+    .step p{font-size:15px;color:var(--ink-2)}
+    .step .flow{position:absolute;top:44px;right:-13px;width:24px;height:24px;color:var(--muted);display:block}
+    .step:last-child .flow{display:none}
+    .how .callout{
+      margin-top:30px;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+      background:var(--green-deep);color:#EDF3E6;border-radius:var(--radius);padding:20px 24px;font-size:16.5px;
+    }
+    .how .callout b{color:#fff}
+    .how .callout svg{width:22px;height:22px;flex:none;color:var(--lime)}
+
+    /* Built by sellers */
+    .sellers{background:var(--green-deep);color:#EEF3E8;position:relative;overflow:hidden}
+    .sellers::after{
+      content:"";position:absolute;right:-160px;top:-160px;width:520px;height:520px;border-radius:50%;
+      background:radial-gradient(closest-side, rgba(216,230,196,.18), rgba(216,230,196,0) 72%);pointer-events:none;
+    }
+    .sellers .eyebrow{color:var(--lime)}
+    .sellers .eyebrow::before{background:var(--lime)}
+    .sellers-grid{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:56px;align-items:center}
+    .sellers h2{font-size:clamp(30px,3.4vw,44px);line-height:1.12;color:#FBFDF7}
+    .sellers p.lead{margin-top:18px;font-size:19px;line-height:1.6;color:#CFDDCE;max-width:34em}
+    .sellers p.lead b{color:#fff}
+    .fact-list{display:grid;gap:12px}
+    .fact{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 18px}
+    .fact svg{width:22px;height:22px;flex:none;color:var(--lime);margin-top:2px}
+    .fact b{display:block;font-size:16px;color:#fff}
+    .fact span{display:block;font-size:14px;color:#C6D6C5;margin-top:2px}
+
+    /* About */
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+    .about h2{font-size:clamp(30px,3.4vw,44px);line-height:1.1}
+    .about p{margin-top:18px;font-size:18px;color:var(--ink-2)}
+    .contact-card{
+      background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow);
+    }
+    .contact-card h3{font-size:24px;margin-bottom:6px}
+    .contact-card .status-pill{margin:10px 0 22px;align-items:flex-start;text-align:left}
+    .contact-card .status-pill .dot{margin-top:5px}
+    .contact-row{display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+    .contact-row svg{width:20px;height:20px;flex:none;color:var(--green);margin-top:3px}
+    .contact-row small{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+    .contact-row a,.contact-row span{font-size:16.5px;font-weight:600;text-decoration:none}
+    .contact-row a:hover{color:var(--green);text-decoration:underline}
+    .contact-card .btn{margin-top:14px;width:100%;justify-content:center}
+
+    /* Footer */
+    footer{border-top:1px solid var(--line);padding:36px 0 44px;background:var(--paper-2)}
+    .footer-grid{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between;font-size:14px;color:var(--muted)}
+    .footer-grid .brand{font-size:17px}
+    .footer-links{display:flex;flex-wrap:wrap;gap:10px 24px}
+    .footer-links a{text-decoration:none;font-weight:600;color:var(--ink-2)}
+    .footer-links a:hover{color:var(--green)}
+    .footer-note{width:100%;border-top:1px solid var(--line);padding-top:18px;font-size:13px;line-height:1.6;color:var(--muted)}
+
+    /* ---------- Responsive ---------- */
+    @media (max-width:980px){
+      .hero-grid,.sellers-grid,.about-grid{grid-template-columns:1fr;gap:40px}
+      .mock{transform:none;max-width:560px}
+      .cards{grid-template-columns:1fr}
+      .steps{grid-template-columns:1fr 1fr}
+      .step .flow{display:none}
+      .nav a:not(.nav-cta){display:none}
+    }
+    @media (max-width:640px){
+      body{font-size:16px}
+      .wrap{padding:0 18px}
+      .hero{padding:48px 0 60px}
+      section{padding:64px 0}
+      .steps{grid-template-columns:1fr}
+      .site-header .wrap{height:62px}
+      .nav-cta{padding:10px 14px;font-size:13.5px}
+      .hero-actions .btn{width:100%;justify-content:center}
+      .out{grid-template-columns:40px 1fr}
+      .out .tag{grid-column:2;justify-self:start}
+      .brand small{display:none}
+    }
+    @media (prefers-reduced-motion:reduce){
+      *{transition:none !important;scroll-behavior:auto !important}
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="The Anne — home">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0E3A2D"/>
+        <path d="M9 23L16 8l7 15h-3.2l-1.3-3h-5l-1.3 3H9zm5.6-5.6h2.8L16 13.6l-1.4 3.8z" fill="#F6F2E9"/>
+      </svg>
+      <span>The Anne<small>AI launch agent</small></span>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#what-it-does">What it does</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#built-by-sellers">Built by sellers</a>
+      <a href="#about">About</a>
+      <a class="nav-cta" href="mailto:ahr4280@theanne.net?subject=Early%20access%20request%20%E2%80%94%20The%20Anne">Request early access</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">AI software for marketplace sellers</p>
+        <h1 id="hero-title">An AI launch agent for <em>marketplace sellers</em></h1>
+        <p class="sub">Turn one product brief into thumbnails, detail pages and supplier proposals. You review; the agent does the rest.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="mailto:ahr4280@theanne.net?subject=Early%20access%20request%20%E2%80%94%20The%20Anne">
+            Request early access
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#how-it-works">See how it works</a>
+        </div>
+        <div class="hero-note">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Human review at every step</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>Built and tested on our own store</span>
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>You upload — the agent drafts</span>
+        </div>
+      </div>
+
+      <div class="mock" role="img" aria-label="Illustration of the agent turning a product brief into a draft thumbnail, detail page and supplier quotation sheet">
+        <div class="mock-bar">
+          <i></i><i></i><i></i>
+          <span class="title">Launch brief → Agent draft</span>
+        </div>
+        <div class="mock-body">
+          <div class="mock-label">1 · Product brief</div>
+          <div class="chips">
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Supplier spec sheet</span>
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Supplier photos</span>
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>Target price</span>
+          </div>
+
+          <div class="mock-arrow">Agent drafts</div>
+
+          <div class="mock-label">2 · Launch package</div>
+          <div class="out-list">
+            <div class="out">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
+              <div><b>Thumbnails</b><small>Marketplace-ready images from supplier photos</small></div>
+              <span class="tag draft">Draft</span>
+            </div>
+            <div class="out">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+              <div><b>Detail page</b><small>Sections, Korean copy and FAQs — claims checked</small></div>
+              <span class="tag draft">Draft</span>
+            </div>
+            <div class="out">
+              <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+              <div><b>Supplier proposal</b><small>Filled into the marketplace quotation template</small></div>
+              <span class="tag draft">Draft</span>
+            </div>
+          </div>
+
+          <div class="mock-foot">
+            <span><b>You review</b> · then upload it yourself</span>
+            <span class="status-pill" style="font-size:12px;padding:5px 11px 5px 9px"><span class="dot" style="width:6px;height:6px"></span>Currently in development</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WHAT IT DOES ================= -->
+  <section class="what" id="what-it-does" aria-labelledby="what-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">What it does</p>
+        <h2 id="what-title">One brief in. A complete launch package out.</h2>
+        <p>The Anne is an AI launch agent for marketplace sellers. It drafts the three things that slow every product launch down — so you spend your time deciding, not typing.</p>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>
+          <h3>Thumbnails</h3>
+          <p>Marketplace-ready product images generated from supplier photos.</p>
+          <div class="mini" aria-hidden="true">
+            <div class="thumb-grid"><b></b><b></b><b></b></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+          <h3>Detail pages</h3>
+          <p>Page sections, Korean copy and FAQs, checked for prohibited health-food claims.</p>
+          <div class="mini" aria-hidden="true">
+            <div class="lines"><span></span><span></span><span></span><span></span></div>
+            <span class="chk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Health-claim check: passed</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg></span>
+          <h3>Supplier proposals</h3>
+          <p>Quotation sheets and proposal documents filled into the marketplace template.</p>
+          <div class="mini" aria-hidden="true">
+            <div class="cols"><i style="height:40%"></i><i style="height:70%"></i><i style="height:55%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:80%"></i><i style="height:45%"></i><i style="height:75%"></i></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= HOW IT WORKS ================= -->
+  <section class="how" id="how-it-works" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">Four steps — with you in control.</h2>
+        <p>The agent prepares the draft. A person reviews it before anything goes live.</p>
+      </div>
+
+      <ol class="steps" style="list-style:none;padding:0;margin:0">
+        <li class="step">
+          <span class="num">1</span>
+          <h3>Upload your brief</h3>
+          <p>Upload the supplier spec sheet, photos and target price.</p>
+          <svg class="flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </li>
+        <li class="step">
+          <span class="num">2</span>
+          <h3>Agent reads &amp; extracts</h3>
+          <p>The agent reads them and extracts product attributes.</p>
+          <svg class="flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </li>
+        <li class="step">
+          <span class="num">3</span>
+          <h3>Images &amp; copy</h3>
+          <p>It generates images and copy.</p>
+          <svg class="flow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </li>
+        <li class="step">
+          <span class="num">4</span>
+          <h3>You review &amp; upload</h3>
+          <p>You review the draft, then upload it yourself.</p>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span><b>The agent drafts. You decide.</b> Nothing is published automatically — you review the draft and upload it yourself.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BUILT BY SELLERS ================= -->
+  <section class="sellers" id="built-by-sellers" aria-labelledby="sellers-title">
+    <div class="wrap sellers-grid">
+      <div>
+        <p class="eyebrow">Built by sellers</p>
+        <h2 id="sellers-title">We run a store ourselves. That's where the agent is tested.</h2>
+        <p class="lead">We sell health foods on <b>Coupang</b> and <b>Naver Smart Store</b> under our own brand, <b>Sunsudaham</b>. Every feature is tested on our own product launches first.</p>
+      </div>
+      <div class="fact-list">
+        <div class="fact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+          <div><b>Own brand: Sunsudaham</b><span>Health foods launched and sold by our own team</span></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          <div><b>Coupang &amp; Naver Smart Store</b><span>The marketplaces where our launches happen first</span></div>
+        </div>
+        <div class="fact">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2-6.3-4.6L5.7 21 8 13.8 2 9.4h7.6z"/></svg>
+          <div><b>First user: our own store</b><span>Every feature is tested on our own product launches first</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABOUT ================= -->
+  <section class="about" id="about" aria-labelledby="about-title">
+    <div class="wrap about-grid">
+      <div>
+        <p class="eyebrow">About</p>
+        <h2 id="about-title">The Anne Co., Ltd.</h2>
+        <p>The Anne is a founder-led company in Suwon, South Korea, building an AI launch agent for marketplace sellers. We started from our own store's product launches — and we are building the tool we wanted to have.</p>
+        <p>We build software to draft launch materials. We are not a reseller or a distributor, and we don't sell marketplace accounts or supplier leads.</p>
+      </div>
+
+      <aside class="contact-card" aria-label="Company and contact details">
+        <h3>Stay in touch</h3>
+        <p class="status-pill"><span class="dot"></span>Currently in development. Early access opens with our MVP.</p>
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><path d="M22 6l-10 7L2 6"/></svg>
+          <div>
+            <small>Contact</small>
+            <a href="mailto:ahr4280@theanne.net">ahr4280@theanne.net</a>
+          </div>
+        </div>
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <div><small>Based in</small><span>Suwon, South Korea</span></div>
+        </div>
+        <div class="contact-row">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div><small>Founded</small><span>2025</span></div>
+        </div>
+        <a class="btn btn-primary" href="mailto:ahr4280@theanne.net?subject=Early%20access%20request%20%E2%80%94%20The%20Anne">Request early access</a>
+      </aside>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <a class="brand" href="#top" aria-label="The Anne — back to top">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="#0E3A2D"/>
+        <path d="M9 23L16 8l7 15h-3.2l-1.3-3h-5l-1.3 3H9zm5.6-5.6h2.8L16 13.6l-1.4 3.8z" fill="#F6F2E9"/>
+      </svg>
+      <span>The Anne<small>AI launch agent</small></span>
+    </a>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="#what-it-does">What it does</a>
+      <a href="#how-it-works">How it works</a>
+      <a href="#built-by-sellers">Built by sellers</a>
+      <a href="#about">About</a>
+      <a href="mailto:ahr4280@theanne.net">ahr4280@theanne.net</a>
+    </nav>
+    <p class="footer-note">The Anne Co., Ltd. · Founded 2025 · Suwon, South Korea · Contact: <a href="mailto:ahr4280@theanne.net">ahr4280@theanne.net</a><br>Currently in development. Early access opens with our MVP.</p>
+  </div>
+</footer>
+
+</body>
+</html>
